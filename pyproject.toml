@@ -1,0 +1,9 @@
+[project]
+name = "humo"
+version = "1.0.0"
+dependencies = ["flet==0.28.3"]
+
+[tool.flet]
+product = "Humô"
+org = "com.anahougaz"
+company = "Ana"
