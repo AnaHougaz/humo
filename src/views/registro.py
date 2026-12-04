@@ -2,7 +2,7 @@ from datetime import date
 import flet as ft
 from src import database as db
 from src.config import CAMPOS, ATIVIDADES, SEGURANCA, EXTRAS
-from src.ui import icone, FACES, br
+from src.ui import icone, FACES, br, elemento
 
 C = ft.Colors
 
@@ -35,7 +35,8 @@ def faces(atual, ruim_alto, ao_escolher, dica):
         b = ft.Container(ft.Icon(getattr(ft.Icons, nome), size=34), padding=8, border_radius=50,
                          border=ft.border.all(1, C.BLACK26), on_click=clique)
         botoes.append(b)
-        colunas.append(ft.Column([b, ft.Text(rotulos[v - 1], size=13, color=C.BLACK54,
+        colunas.append(ft.Column([b, ft.Text(rotulos[v - 1], size=16, color=C.BLACK,
+                                             weight=ft.FontWeight.BOLD,
                                              text_align=ft.TextAlign.CENTER)],
                                  expand=True, horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=6))
     pintar(atual)
@@ -51,6 +52,10 @@ def build(page):
         dict(k="seguranca", perg="Algum destes pensamentos apareceu hoje?", tipo="seguranca"),
         dict(k="observacao", perg="Quer anotar algo sobre o seu dia?", tipo="texto")]
     total = len(passos)
+
+    ALTURA_IMG = 400   # tamanho da imagem (maior = mais espaço)
+    LARGURA_IMG = 340
+    TOPO_IMG = 130     # distância do topo: ~130 alinha com a linha dos rostos. Menor = mais para cima
 
     valor = ft.Text("— h", size=52)
 
@@ -73,9 +78,9 @@ def build(page):
     corpo = ft.Container(expand=True)
     estilo = ft.ButtonStyle(text_style=ft.TextStyle(size=20))
     estilo_voltar = ft.ButtonStyle(text_style=ft.TextStyle(size=20), color=C.BLACK,
-                               side=ft.BorderSide(1, C.BLACK))
+                                   side=ft.BorderSide(1, C.BLACK))
     voltar = ft.OutlinedButton("Voltar", width=170, height=64, style=estilo_voltar,
-                           on_click=lambda e: mover(-1))
+                               on_click=lambda e: mover(-1))
     proximo = ft.ElevatedButton("Próxima", width=170, height=64, bgcolor=C.BLACK, color=C.WHITE, style=estilo,
                                 on_click=lambda e: mover(1))
     col = ft.Column(expand=True)
@@ -103,13 +108,21 @@ def build(page):
         ic = icone(p["k"], p.get("ic") or EXTRAS[p["k"]], 80)
         voltar.disabled = i[0] == 0
         proximo.text = "Salvar" if i[0] == total - 1 else "Próxima"
-        corpo.content = ft.Column([
+        conteudo = ft.Column([
             ft.Container(height=24),
             ft.Row([ic, ft.Text(p["perg"], size=26, expand=True)], spacing=16,
                    vertical_alignment=ft.CrossAxisAlignment.CENTER),
             ft.Container(height=28), ctrl, ft.Container(height=36),
-            ft.Row([voltar, proximo], alignment=ft.MainAxisAlignment.CENTER, spacing=20)],
+            ft.Row([voltar, proximo], alignment=ft.MainAxisAlignment.CENTER, spacing=20),
+            ft.Container(height=16)],
             scroll=ft.ScrollMode.AUTO)
+        corpo.content = ft.Stack([
+            # camada de baixo: imagem
+            ft.Container(elemento(i[0], ALTURA_IMG), width=LARGURA_IMG, height=ALTURA_IMG,
+                         right=0, top=TOPO_IMG, alignment=ft.alignment.center_right),
+            # camada de cima: perguntas e botões
+            ft.Container(conteudo, left=0, right=0, top=0, bottom=0),
+        ], expand=True)
         page.update()
 
     def mover(d):
@@ -121,7 +134,7 @@ def build(page):
     def montar():
         i[0] = 0
         col.controls = [
-            ft.Row([ft.Text(f"Hoje · {br(date.today().isoformat())}", size=16, color=C.BLACK54), contador],
+            ft.Row([ft.Text(f"Hoje · {br(HOJE)}", size=16, color=C.BLACK54), contador],
                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
             barra, corpo]
         mostrar()

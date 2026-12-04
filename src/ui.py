@@ -95,3 +95,21 @@ def mapa_calor(dias):
                               ft.Row(cel, spacing=2, expand=True)], spacing=0))
     return [ft.Column(linhas, spacing=3),
             ft.Text("Claro = melhor · escuro = pior · cinza = sem registro", size=12, color=ft.Colors.BLACK54)]
+
+
+PASTA_ELEMENTOS = Path(__file__).resolve().parent.parent / "assets" / "elementos"
+QTD_ELEMENTOS = 10
+MOSTRAR_GUIA = True  # True: mostra o nome do arquivo no espaço vazio. Mude para False quando terminar.
+
+def elemento(indice, altura=170):
+    """Espaço reservado para o desenho. Usa assets/elementos/elemento_NN.png|webp|svg."""
+    nome = f"elemento_{indice % QTD_ELEMENTOS + 1:02d}"
+    for ext in ("png", "webp", "svg"):
+        if (PASTA_ELEMENTOS / f"{nome}.{ext}").exists():
+            return ft.Container(
+                ft.Image(src=f"elementos/{nome}.{ext}", height=altura, fit=ft.ImageFit.CONTAIN),
+                height=altura, alignment=ft.alignment.center)
+    guia = ft.Text(f"{nome}.png", size=12, color=ft.Colors.BLACK26) if MOSTRAR_GUIA else None
+    return ft.Container(guia, height=altura, alignment=ft.alignment.center,
+                        border=ft.border.all(1, ft.Colors.BLACK12) if MOSTRAR_GUIA else None,
+                        border_radius=12)
