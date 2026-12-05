@@ -27,3 +27,10 @@ SEGURANCA = ["Não tive pensamentos desse tipo",
 # ícones provisórios das telas que não são escala
 EXTRAS = {"sono_horas": "BEDTIME", "atividades": "HIKING", "seguranca": "HEALTH_AND_SAFETY",
           "observacao": "EDIT_NOTE", "inicio": "SPA", "fim": "SPA"}
+
+
+PERGUNTA_ATIVIDADES = "O que você fez hoje?"
+PERGUNTA_SEGURANCA = "Algum desses pensamentos passou hoje?"
+
+TAM_PERGUNTA = 26   # título em negrito
+TAM_OPCAO = 20      # texto das opções de resposta

@@ -40,14 +40,14 @@ def build(page):
             db.excluir_nota(n["id"])
             if editando[0] == n["id"]:
                 limpar()
-            page.close(dlg)
+            page.pop_dialog()          # Flet 1.x: fecha o diálogo aberto
             atualizar()
             page.update()
 
         dlg = ft.AlertDialog(title=ft.Text("Excluir esta anotação?"), content=ft.Text("Isso não pode ser desfeito."),
-                             actions=[ft.TextButton("Cancelar", on_click=lambda e: page.close(dlg)),
+                             actions=[ft.TextButton("Cancelar", on_click=lambda e: page.pop_dialog()),
                                       ft.TextButton("Excluir", on_click=sim)])
-        page.open(dlg)
+        page.show_dialog(dlg)          # Flet 1.x: abre o diálogo
 
     def atualizar():
         freq.controls = [ft.Text(f"{n}× · {t} ({tp})") for t, tp, n in db.perguntas_frequentes()] \

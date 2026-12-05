@@ -39,6 +39,8 @@ def main(page: ft.Page):
         iniciar(page)
         ir()
 
-    page.add(ft.SafeArea(content=inicio.build(page, entrar), expand=True))
-
+    if db.get_nome():
+        entrar()    # já tem nome salvo: vai direto para o app
+    else:
+        page.add(ft.SafeArea(content=inicio.build(page, entrar), expand=True))
 ft.run(main, assets_dir="assets")

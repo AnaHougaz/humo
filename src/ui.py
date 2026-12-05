@@ -39,16 +39,34 @@ def icone(chave, provisorio, tam=72):
             return ft.Image(src=f"icons/{chave}.{ext}", width=tam, height=tam, fit=ft.BoxFit.CONTAIN)
     return ft.Icon(getattr(ft.Icons, provisorio, ft.Icons.SPA), size=tam * 0.7, color=ft.Colors.BLACK_54)
 
-def titulo(t):
-    return ft.Text(t, size=30, weight=ft.FontWeight.W_400)
+def titulo(t, negrito=False):
+    return ft.Text(t, size=30, weight=ft.FontWeight.W_700 if negrito else ft.FontWeight.W_400)
 
 def cartao(*ctrls):
     return ft.Container(ft.Column(list(ctrls), spacing=4), padding=14,
                         border=ft.Border.all(1, ft.Colors.BLACK_12), border_radius=12)
 
-def seletor(opcoes, atual, ao_mudar):
+def seletor(opcoes, atual, ao_mudar, tam=16):
     """Botões minimalistas. opcoes=[(valor, rótulo)]; atual=[valor] (lista, para ser alterada)."""
     row = ft.Row(spacing=8, wrap=True)
+
+    def desenhar():
+        row.controls = []
+        for v, rot in opcoes:
+            on = v == atual[0]
+
+            def clique(e, v=v):
+                atual[0] = v
+                desenhar()
+                ao_mudar()
+
+            row.controls.append(ft.Container(
+                ft.Text(rot, size=tam, color=BRANCO if on else PRETO),
+                padding=ft.Padding.symmetric(vertical=10, horizontal=18), border_radius=20,
+                bgcolor=PRETO if on else None, border=ft.Border.all(1, PRETO), on_click=clique))
+
+    desenhar()
+    return row
 
     def desenhar():
         row.controls = []
