@@ -36,15 +36,15 @@ def icone(chave, provisorio, tam=72):
     """Usa assets/icons/<chave>.png|svg|webp se existir; senão um ícone provisório."""
     for ext in ("png", "svg", "webp"):
         if (PASTA_ICONES / f"{chave}.{ext}").exists():
-            return ft.Image(src=f"icons/{chave}.{ext}", width=tam, height=tam, fit=ft.ImageFit.CONTAIN)
-    return ft.Icon(getattr(ft.Icons, provisorio, ft.Icons.SPA), size=tam * 0.7, color=ft.Colors.BLACK54)
+            return ft.Image(src=f"icons/{chave}.{ext}", width=tam, height=tam, fit=ft.BoxFit.CONTAIN)
+    return ft.Icon(getattr(ft.Icons, provisorio, ft.Icons.SPA), size=tam * 0.7, color=ft.Colors.BLACK_54)
 
 def titulo(t):
     return ft.Text(t, size=30, weight=ft.FontWeight.W_400)
 
 def cartao(*ctrls):
     return ft.Container(ft.Column(list(ctrls), spacing=4), padding=14,
-                        border=ft.border.all(1, ft.Colors.BLACK12), border_radius=12)
+                        border=ft.Border.all(1, ft.Colors.BLACK_12), border_radius=12)
 
 def seletor(opcoes, atual, ao_mudar):
     """Botões minimalistas. opcoes=[(valor, rótulo)]; atual=[valor] (lista, para ser alterada)."""
@@ -62,8 +62,8 @@ def seletor(opcoes, atual, ao_mudar):
 
             row.controls.append(ft.Container(
                 ft.Text(rot, size=16, color=BRANCO if on else PRETO),
-                padding=ft.padding.symmetric(vertical=8, horizontal=18), border_radius=20,
-                bgcolor=PRETO if on else None, border=ft.border.all(1, PRETO), on_click=clique))
+                padding=ft.Padding.symmetric(vertical=8, horizontal=18), border_radius=20,
+                bgcolor=PRETO if on else None, border=ft.Border.all(1, PRETO), on_click=clique))
 
     desenhar()
     return row
@@ -73,16 +73,16 @@ from src.services.analise import CURTO
 
 def numero(valor, rotulo):
     return ft.Column([ft.Text(str(valor), size=34),
-                      ft.Text(rotulo, size=12, color=ft.Colors.BLACK54, text_align=ft.TextAlign.CENTER)],
+                      ft.Text(rotulo, size=12, color=ft.Colors.BLACK_54, text_align=ft.TextAlign.CENTER)],
                      horizontal_alignment=ft.CrossAxisAlignment.CENTER, spacing=0, expand=True)
 
 def barra(frac, altura=6):
-    return ft.ProgressBar(value=max(0, min(1, frac)), color=PRETO, bgcolor=ft.Colors.BLACK12,
+    return ft.ProgressBar(value=max(0, min(1, frac)), color=PRETO, bgcolor=ft.Colors.BLACK_12,
                           height=altura, expand=True)
 
 def chip(texto):
-    return ft.Container(ft.Text(texto, size=13), padding=ft.padding.symmetric(vertical=4, horizontal=10),
-                        border=ft.border.all(1, ft.Colors.BLACK26), border_radius=14)
+    return ft.Container(ft.Text(texto, size=13), padding=ft.Padding.symmetric(vertical=4, horizontal=10),
+                        border=ft.Border.all(1, ft.Colors.BLACK_26), border_radius=14)
 
 def mapa_calor(dias):
     """Uma linha por indicador, uma coluna por dia. Retorna lista de controles."""
@@ -94,7 +94,7 @@ def mapa_calor(dias):
                                       overflow=ft.TextOverflow.ELLIPSIS),
                               ft.Row(cel, spacing=2, expand=True)], spacing=0))
     return [ft.Column(linhas, spacing=3),
-            ft.Text("Claro = melhor · escuro = pior · cinza = sem registro", size=12, color=ft.Colors.BLACK54)]
+            ft.Text("Claro = melhor · escuro = pior · cinza = sem registro", size=12, color=ft.Colors.BLACK_54)]
 
 
 PASTA_ELEMENTOS = Path(__file__).resolve().parent.parent / "assets" / "elementos"
@@ -107,9 +107,9 @@ def elemento(indice, altura=170):
     for ext in ("png", "webp", "svg"):
         if (PASTA_ELEMENTOS / f"{nome}.{ext}").exists():
             return ft.Container(
-                ft.Image(src=f"elementos/{nome}.{ext}", height=altura, fit=ft.ImageFit.CONTAIN),
-                height=altura, alignment=ft.alignment.center)
-    guia = ft.Text(f"{nome}.png", size=12, color=ft.Colors.BLACK26) if MOSTRAR_GUIA else None
-    return ft.Container(guia, height=altura, alignment=ft.alignment.center,
-                        border=ft.border.all(1, ft.Colors.BLACK12) if MOSTRAR_GUIA else None,
+                ft.Image(src=f"elementos/{nome}.{ext}", height=altura, fit=ft.BoxFit.CONTAIN),
+                height=altura, alignment=ft.Alignment.CENTER)
+    guia = ft.Text(f"{nome}.png", size=12, color=ft.Colors.BLACK_26) if MOSTRAR_GUIA else None
+    return ft.Container(guia, height=altura, alignment=ft.Alignment.CENTER,
+                        border=ft.Border.all(1, ft.Colors.BLACK_12) if MOSTRAR_GUIA else None,
                         border_radius=12)

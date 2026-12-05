@@ -33,7 +33,7 @@ def faces(atual, ruim_alto, ao_escolher, dica):
             ao_escolher(v)
 
         b = ft.Container(ft.Icon(getattr(ft.Icons, nome), size=34), padding=8, border_radius=50,
-                         border=ft.border.all(1, C.BLACK26), on_click=clique)
+                         border=ft.Border.all(1, C.BLACK_26), on_click=clique)
         botoes.append(b)
         colunas.append(ft.Column([b, ft.Text(rotulos[v - 1], size=16, color=C.BLACK,
                                              weight=ft.FontWeight.BOLD,
@@ -74,17 +74,17 @@ def build(page):
     obs = ft.TextField(hint_text="Escreva livremente…", multiline=True, min_lines=5, border_color=C.BLACK)
 
     contador = ft.Text("", size=18)
-    barra = ft.ProgressBar(value=0, color=C.BLACK, bgcolor=C.BLACK12, height=3)
+    barra = ft.ProgressBar(value=0, color=C.BLACK, bgcolor=C.BLACK_12, height=3)
     corpo = ft.Container(expand=True)
     estilo = ft.ButtonStyle(text_style=ft.TextStyle(size=20))
     estilo_voltar = ft.ButtonStyle(text_style=ft.TextStyle(size=20), color=C.BLACK,
                                    side=ft.BorderSide(1, C.BLACK))
     voltar = ft.OutlinedButton("Voltar", width=170, height=64, style=estilo_voltar,
                                on_click=lambda e: mover(-1))
-    proximo = ft.ElevatedButton("Próxima", width=170, height=64, bgcolor=C.BLACK, color=C.WHITE, style=estilo,
+    proximo = ft.Button("Próxima", width=170, height=64, bgcolor=C.BLACK, color=C.WHITE, style=estilo,
                                 on_click=lambda e: mover(1))
     col = ft.Column(expand=True)
-    raiz = ft.Container(col, expand=True, padding=ft.padding.only(top=36, bottom=36))  # margem média
+    raiz = ft.Container(col, expand=True, padding=ft.Padding.only(top=36, bottom=36))  # margem média
 
     def escolher(v):
         resp[passos[i[0]]["k"]] = v
@@ -119,7 +119,7 @@ def build(page):
         corpo.content = ft.Stack([
             # camada de baixo: imagem
             ft.Container(elemento(i[0], ALTURA_IMG), width=LARGURA_IMG, height=ALTURA_IMG,
-                         right=0, top=TOPO_IMG, alignment=ft.alignment.center_right),
+                         right=0, top=TOPO_IMG, alignment=ft.Alignment.CENTER_RIGHT),
             # camada de cima: perguntas e botões
             ft.Container(conteudo, left=0, right=0, top=0, bottom=0),
         ], expand=True)
@@ -134,7 +134,7 @@ def build(page):
     def montar():
         i[0] = 0
         col.controls = [
-            ft.Row([ft.Text(f"Hoje · {br(HOJE)}", size=16, color=C.BLACK54), contador],
+            ft.Row([ft.Text(f"Hoje · {br(HOJE)}", size=16, color=C.BLACK_54), contador],
                    alignment=ft.MainAxisAlignment.SPACE_BETWEEN),
             barra, corpo]
         mostrar()
@@ -164,10 +164,10 @@ def build(page):
     def concluido(acabou_de_salvar=False):
         r = db.registro_do_dia(HOJE)
         titulo_ = "Registro salvo" if acabou_de_salvar else "Registro de hoje feito"
-        col.controls = [ft.Container(expand=True, alignment=ft.alignment.center, content=ft.Column([
+        col.controls = [ft.Container(expand=True, alignment=ft.Alignment.CENTER, content=ft.Column([
             icone("fim", "SPA", 100),
             ft.Text(titulo_ + (f", {nome}" if nome else "") + ".", size=28, text_align=ft.TextAlign.CENTER),
-            ft.Text("O próximo aparece amanhã. Lembrete às 20h.", size=18, italic=True, color=C.BLACK54),
+            ft.Text("O próximo aparece amanhã. Lembrete às 20h.", size=18, italic=True, color=C.BLACK_54),
             ft.Container(height=16),
             ft.OutlinedButton("Editar registro de hoje", height=56, style=estilo_voltar,
                               on_click=lambda e: editar(r))],

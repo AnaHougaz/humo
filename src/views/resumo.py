@@ -3,8 +3,9 @@ from datetime import date, timedelta
 from statistics import mean
 import flet as ft
 from src import database as db
+from src.views import graficos as gr
 from src.services import analise as an
-from src.ui import titulo, cartao, seletor, br, br_curto, numero, barra, chip
+from src.ui import titulo, cartao, seletor, br, br_curto, numero, chip
 
 C = ft.Colors
 
@@ -37,11 +38,8 @@ def secoes(rows, ini, fim, notas):
     S.append(("Consultas no período", linhas))
     return [(t, l) for t, l in S if l]
 
-def seta(d):
-    return "▲" if d >= 0.3 else "▼" if d <= -0.3 else "="
-
-def tela(rows, ant, n, notas):
-    """Versão visual para a tela."""
+def tela(page, rows, ant, n, notas, dias):
+    """Versão visual para a tela. `dias` = lista de date do período."""
     sono = [r["sono_horas"] for r in rows if r.get("sono_horas") is not None]
     risco = [r["data"] for r in rows if (r.get("seguranca") or 0) > 0]
     out = [ft.Row([numero(f"{len(rows)}/{n}", "dias registrados"),
@@ -52,18 +50,13 @@ def tela(rows, ant, n, notas):
             ft.Icon(ft.Icons.FAVORITE_BORDER), ft.Text(
                 "Pensamentos de risco em " + ", ".join(br_curto(x) for x in risco) +
                 ". Conte ao seu profissional. CVV 188 · SAMU 192.", expand=True)], spacing=12),
-            padding=14, border=ft.border.all(2, C.BLACK), border_radius=12))
+            padding=14, border=ft.Border.all(2, C.BLACK), border_radius=12))
     if not rows:
-        return out + [ft.Text("Sem registros neste período.", color=C.BLACK54)]
+        return out + [ft.Text("Sem registros neste período.", color=C.BLACK_54)]
 
-    antes = {k: m for k, _, m in an.medias(ant)}
-    linhas = []
-    for k, nome, m in an.medias(rows):
-        d = m - antes[k] if k in antes else None
-        linhas.append(ft.Row([ft.Text(nome, size=14, width=130, no_wrap=True, overflow=ft.TextOverflow.ELLIPSIS),
-                              barra(m / 5), ft.Text(f"{m:.1f}", width=30),
-                              ft.Text("" if d is None else seta(d), width=18)]))
-    out.append(cartao(ft.Text("Médias · seta = vs período anterior", size=18), *linhas))
+    # médias em meia-lua, uma por categoria; toque para ver o detalhe
+    out.append(ft.Text("Médias · toque para ver o detalhe · seta = vs período anterior", size=14, color=C.BLACK_54))
+    out += gr.secoes_indicadores(page, rows, ant, dias)
 
     pad = [p for p in an.padroes(rows) if p["dias"]]
     if pad:
@@ -81,7 +74,7 @@ def tela(rows, ant, n, notas):
         ps = db.perguntas_da_nota(nt["id"])
         out.append(cartao(ft.Text(f"{br(nt['data'])} · {nt['tipo']} {nt['profissional'] or ''}", size=16),
                           ft.Text(nt["texto"] or ""),
-                          *([ft.Text("Perguntas: " + "; ".join(ps), size=13, color=C.BLACK54)] if ps else [])))
+                          *([ft.Text("Perguntas: " + "; ".join(ps), size=13, color=C.BLACK_54)] if ps else [])))
     return out
 
 def build(page):
@@ -94,10 +87,11 @@ def build(page):
         rows = db.registros_entre(ini.isoformat(), fim.isoformat())
         ant = db.registros_entre((ini - timedelta(days=n)).isoformat(), (ini - timedelta(days=1)).isoformat())
         notas = [x for x in db.notas() if ini.isoformat() <= x["data"] <= fim.isoformat()]
+        dias = [ini + timedelta(days=i) for i in range(n)]
         S = secoes(rows, ini, fim, notas)
         ultimo[0] = "RESUMO HUMÔ\n\n" + "\n\n".join(t.upper() + "\n" + "\n".join("- " + l for l in ls)
                                                   for t, ls in S) + "\n\nAutorrelato feito no app Humô. Não é diagnóstico."
-        conteudo.controls = tela(rows, ant, n, notas)
+        conteudo.controls = tela(page, rows, ant, n, notas, dias)
 
     def mudou():
         preencher()
@@ -111,7 +105,7 @@ def build(page):
     return ft.Column([
         titulo("Resumo para a consulta"),
         seletor([("7", "Semana"), ("30", "Mês")], per, mudou),
-        ft.ElevatedButton("Copiar resumo completo", icon=ft.Icons.CONTENT_COPY, bgcolor=C.BLACK, color=C.WHITE,
+        ft.Button("Copiar resumo completo", icon=ft.Icons.CONTENT_COPY, bgcolor=C.BLACK, color=C.WHITE,
                           on_click=copiar),
-        conteudo, ft.Text("Autorrelato, não é diagnóstico.", size=12, color=C.BLACK54), ft.Container(height=20),
+        conteudo, ft.Text("Autorrelato, não é diagnóstico.", size=12, color=C.BLACK_54), ft.Container(height=20),
     ], scroll=ft.ScrollMode.AUTO, expand=True)

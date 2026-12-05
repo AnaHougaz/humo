@@ -19,10 +19,10 @@ def build(page, entrar):
         entrar()
 
     nome.on_submit = ok
-    return ft.Container(expand=True, alignment=ft.alignment.center, content=ft.Column(
+    return ft.Container(expand=True, alignment=ft.Alignment.CENTER, content=ft.Column(
         [icone("inicio", "SPA", 120),
          ft.Text("Humô", size=60, weight=ft.FontWeight.W_400),
-         ft.Text("Respire fundo. Este espaço é seu.", size=20, italic=True, color=C.BLACK54),
+         ft.Text("Respire fundo. Este espaço é seu.", size=20, italic=True, color=C.BLACK_54),
          ft.Container(height=28), nome, ft.Container(height=12),
-         ft.ElevatedButton("Entrar", on_click=ok, bgcolor=C.BLACK, color=C.WHITE, width=160, height=46)],
+         ft.Button("Entrar", on_click=ok, bgcolor=C.BLACK, color=C.WHITE, width=160, height=46)],
         horizontal_alignment=ft.CrossAxisAlignment.CENTER, alignment=ft.MainAxisAlignment.CENTER, spacing=6))

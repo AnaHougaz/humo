@@ -18,7 +18,7 @@ def main(page: ft.Page):
 
     body = ft.Container(expand=True, padding=20)
     nav = ft.NavigationBar(
-        bgcolor=C.WHITE, indicator_color=C.BLACK12, on_change=lambda e: ir(),
+        bgcolor=C.WHITE, indicator_color=C.BLACK_12, on_change=lambda e: ir(),
         label_behavior=ft.NavigationBarLabelBehavior.ALWAYS_SHOW,
         destinations=[
             ft.NavigationBarDestination(icon=ft.Icons.EDIT_NOTE, label="Hoje"),
@@ -41,4 +41,4 @@ def main(page: ft.Page):
 
     page.add(ft.SafeArea(content=inicio.build(page, entrar), expand=True))
 
-ft.app(main, assets_dir="assets")
+ft.run(main, assets_dir="assets")

@@ -15,7 +15,7 @@ def build(page):
     texto = ft.TextField(label="O que foi dito / orientações / medicação", multiline=True, min_lines=3)
     perg = ft.TextField(label="Perguntas que ele(a) fez (uma por linha)", multiline=True, min_lines=3)
     cab = ft.Text("Nova anotação", size=20)
-    btn = ft.ElevatedButton("Salvar anotação", icon=ft.Icons.SAVE, bgcolor=C.BLACK, color=C.WHITE,
+    btn = ft.Button("Salvar anotação", icon=ft.Icons.SAVE, bgcolor=C.BLACK, color=C.WHITE,
                             on_click=lambda e: salvar())
     cancelar = ft.TextButton("Cancelar edição", visible=False, on_click=lambda e: (limpar(), page.update()))
     freq, hist = ft.Column(spacing=2), ft.Column(spacing=8)
@@ -51,7 +51,7 @@ def build(page):
 
     def atualizar():
         freq.controls = [ft.Text(f"{n}× · {t} ({tp})") for t, tp, n in db.perguntas_frequentes()] \
-            or [ft.Text("Nenhuma pergunta registrada ainda.", color=C.BLACK54)]
+            or [ft.Text("Nenhuma pergunta registrada ainda.", color=C.BLACK_54)]
         hist.controls = [cartao(ft.Row([
             ft.Column([ft.Text(f"{br(n['data'])} · {n['tipo']} {n['profissional'] or ''}", size=16),
                        ft.Text(n["texto"] or "")], expand=True, spacing=2),
