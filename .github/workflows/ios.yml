@@ -17,10 +17,13 @@ jobs:
           python-version: "3.12"
 
       - name: Install Flet
-        run: pip install flet==0.28.3
+        run: pip install "flet[all]==1.1.4" flet-charts==1.1.4
+
+      - name: Show versions
+        run: pip show flet flet-charts
 
       - name: Build iOS
-        run: flet build ipa
+        run: flet build ipa --verbose --no-rich-output
 
       - name: Locate Runner.app
         run: |
