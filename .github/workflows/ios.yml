@@ -23,7 +23,7 @@ jobs:
         run: pip show flet flet-charts
 
       - name: Build iOS
-        run: flet build ipa --verbose --no-rich-output
+        run: flet build ipa --yes --verbose --no-rich-output
 
       - name: Locate Runner.app
         run: |
