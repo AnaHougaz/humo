@@ -351,7 +351,13 @@ def widget_ansiedade(page, rows, ant, datas, tres, hoje, aberto, sem, mes):
 
     mais = ft.Icon(ft.Icons.EXPAND_MORE, visible=not aberto[0])
     menos = ft.Icon(ft.Icons.EXPAND_LESS, visible=aberto[0])
+
+    # camada que abre ao clicar: ocorrências na semana, último mês e atividades relacionadas
     detalhe = ft.Column([
+        ft.Divider(height=8),
+        bloco_semana(sem, hoje),
+        ft.Divider(height=8),
+        bloco_mes(mes),
         ft.Divider(height=8),
         ft.Text("Atividades relacionadas", size=15),
         ft.Text("O que você fez ontem, hoje e amanhã, com a ansiedade de cada dia.", size=12, color=C.BLACK_54),
@@ -371,22 +377,18 @@ def widget_ansiedade(page, rows, ant, datas, tres, hoje, aberto, sem, mes):
         mais, menos], spacing=10, vertical_alignment=CENTRO), on_click=alternar)
 
     return ft.Column([
-        cabecalho(page, "Ansiedade", "toque no cartão para ver as atividades relacionadas",
+        cabecalho(page, "Ansiedade", "toque no cartão para ver ocorrências e atividades",
                   "Como ler a ansiedade", [
             "O número é a média da ansiedade no período escolhido (1 a 5). As barras mostram cada dia; "
             "quanto mais alta e mais vermelha, mais ansiedade.",
-            "Ocorrências na semana: os últimos 7 dias, com a nota de cada dia em cima da barra.",
-            "Último mês: em quantos dos últimos 30 dias você registrou alguma atividade (verde) e em "
-            "quantos não (vermelho).",
-            "Ao tocar no cartão, aparecem as atividades registradas ontem, hoje e amanhã. "
+            "Ao tocar no cartão, aparecem as ocorrências na semana (os últimos 7 dias, com a nota de "
+            "cada dia em cima da barra), o último mês (em quantos dos últimos 30 dias você registrou "
+            "alguma atividade, em verde, e em quantos não, em vermelho) e as atividades registradas "
+            "ontem, hoje e amanhã.",
             "São pistas para conversar na consulta. Não indicam causa nem são diagnóstico."]),
         cartao(ft.Column([
             topo,
             barras_dia(datas, mapa, COR_ANSIEDADE, altura=60),
-            ft.Divider(height=8),
-            bloco_semana(sem, hoje),
-            ft.Divider(height=8),
-            bloco_mes(mes),
             detalhe], spacing=8, horizontal_alignment=STRETCH))], spacing=6)
 
 

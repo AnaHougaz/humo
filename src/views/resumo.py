@@ -1,13 +1,89 @@
+import unicodedata
 from collections import Counter
 from datetime import date, timedelta
 from statistics import mean
 import flet as ft
+import flet_charts as fch
 from src import database as db
-from src.views import graficos as gr
+from src.config import CAMPOS
 from src.services import analise as an
 from src.ui import titulo, cartao, seletor, br, br_curto, numero, chip
 
 C = ft.Colors
+
+SONO_IDEAL = 8  # horas dormidas que valem nota 5 (sono_horas é convertido para a escala 1 a 5)
+
+# Uma cor para cada indicador.
+COR_IND = {
+    "Sono": C.INDIGO_500, "Necessidade de sono": C.CYAN_400,
+    "Humor": C.AMBER_500, "Tristeza": C.BLUE_700,
+    "Prazer": C.PINK_400, "Vontade de socializar": C.TEAL_400,
+    "Ansiedade": C.RED_500, "Irritabilidade": C.DEEP_ORANGE_500,
+    "Energia": C.LIME_600, "Vontade de fazer muitas coisas": C.ORANGE_400, "Impulsividade": C.PURPLE_500,
+    "Concentração": C.LIGHT_BLUE_500, "Pensamentos acelerados": C.DEEP_PURPLE_400,
+    "Apetite": C.GREEN_500, "Autocuidado": C.LIGHT_GREEN_700,
+    "Dor física": C.BROWN_400, "Dor emocional": C.BLUE_GREY_500,
+}
+
+# (título, explicação da relação, [(indicador, palavra-chave do campo)])
+GRUPOS = [
+    ("Sono", "Horas dormidas e necessidade de sono", [("Sono", "__sono__"), ("Necessidade de sono", "necessidade")]),
+    ("Humor", "Humor e tristeza caminham juntos", [("Humor", "humor"), ("Tristeza", "trist")]),
+    ("Prazer e vida social", "Prazer e vontade de estar com pessoas", [("Prazer", "praz"), ("Vontade de socializar", "social")]),
+    ("Tensão", "Ansiedade e irritabilidade", [("Ansiedade", "ansied"), ("Irritabilidade", "irrit")]),
+    ("Ativação", "Energia, vontade de fazer e impulsividade",
+     [("Energia", "energ"), ("Vontade de fazer muitas coisas", "fazer"), ("Impulsividade", "impuls")]),
+    ("Mente", "Foco e velocidade dos pensamentos", [("Concentração", "concentr"), ("Pensamentos acelerados", "acelera")]),
+    ("Corpo e rotina", "Apetite e cuidado consigo", [("Apetite", "apetite"), ("Autocuidado", "autocuid")]),
+    ("Dor", "Dor física e emocional", [("Dor física", "fisic"), ("Dor emocional", "emocional")]),
+]
+
+
+def _norm(s):
+    return "".join(ch for ch in unicodedata.normalize("NFD", str(s).lower()) if unicodedata.category(ch) != "Mn")
+
+
+def achar(palavra):
+    """Acha a chave do campo pelo nome (chave ou nome curto)."""
+    for c in CAMPOS:
+        k = c[0]
+        if palavra in _norm(f"{k} {an.CURTO.get(k, '')}"):
+            return k
+    return None
+
+
+def media_indicador(rows, palavra):
+    if palavra == "__sono__":
+        vals = [min(5, r["sono_horas"] / SONO_IDEAL * 5) for r in rows if r.get("sono_horas") is not None]
+    else:
+        k = achar(palavra)
+        vals = [r[k] for r in rows if k and r.get(k) is not None]
+    return mean(vals) if vals else None
+
+
+def pizza(titulo_g, relacao, itens, rows):
+    dados = [(nome, media_indicador(rows, kw)) for nome, kw in itens]
+    dados = [(n, m) for n, m in dados if m is not None]
+    if not dados:
+        return cartao(ft.Text(titulo_g, size=18), ft.Text("Sem dados neste período.", color=C.BLACK_54))
+
+    secoes_pizza = [fch.PieChartSection(
+        value=max(m, 0.01), color=COR_IND[n], radius=62)
+        for n, m in dados]
+
+    grafico = fch.PieChart(sections=secoes_pizza, sections_space=3,
+                           center_space_radius=40, width=200, height=200)
+
+    legenda = ft.Column([
+        ft.Row([ft.Container(width=12, height=12, border_radius=6, bgcolor=COR_IND[n]),
+                ft.Text(f"{n} · {m:.1f}".replace(".", ","), size=13, expand=True)], spacing=8)
+        for n, m in dados], spacing=4)
+
+    return cartao(ft.Text(titulo_g, size=18, weight=ft.FontWeight.W_600),
+                  ft.Text(relacao, size=12, color=C.BLACK_54),
+                  ft.Row([grafico], alignment=ft.MainAxisAlignment.CENTER),
+                  legenda)
+
 
 def secoes(rows, ini, fim, notas):
     """Texto completo, usado só no botão Copiar."""
@@ -38,6 +114,7 @@ def secoes(rows, ini, fim, notas):
     S.append(("Consultas no período", linhas))
     return [(t, l) for t, l in S if l]
 
+
 def tela(page, rows, ant, n, notas, dias):
     """Versão visual para a tela. `dias` = lista de date do período."""
     sono = [r["sono_horas"] for r in rows if r.get("sono_horas") is not None]
@@ -54,28 +131,28 @@ def tela(page, rows, ant, n, notas, dias):
     if not rows:
         return out + [ft.Text("Sem registros neste período.", color=C.BLACK_54)]
 
-    # médias em meia-lua, uma por categoria; toque para ver o detalhe
-    out.append(ft.Text("Médias · toque para ver o detalhe · seta = vs período anterior", size=14, color=C.BLACK_54))
-    out += gr.secoes_indicadores(page, rows, ant, dias)
+    out.append(ft.Text("Indicadores relacionados · média das notas de 1 a 5 no período", size=14, color=C.BLACK_54))
+    out += [pizza(t, rel, itens, rows) for t, rel, itens in GRUPOS]
 
-    pad = [p for p in an.padroes(rows) if p["dias"]]
-    if pad:
-        out.append(ft.Row([chip(f"{p['nome']} · {p['pct']}%") for p in sorted(pad, key=lambda p: -p["pct"])],
-                          wrap=True))
+    # pad = [p for p in an.padroes(rows) if p["dias"]]
+    # if pad:
+    #     out.append(ft.Row([chip(f"{p['nome']} · {p['pct']}%") for p in sorted(pad, key=lambda p: -p["pct"])],
+    #                       wrap=True))
     alertas = an.observacoes(rows)
     if alertas:
         out.append(cartao(ft.Text("Para conversar", size=18),
                           *[ft.Row([ft.Icon(ft.Icons.CHAT_BUBBLE_OUTLINE, size=16), ft.Text(a, expand=True)],
                                    vertical_alignment=ft.CrossAxisAlignment.START) for a in alertas]))
-    ativ = Counter(a for r in rows for a in (r.get("atividades") or "").split(",") if a)
-    if ativ:
-        out.append(ft.Row([chip(f"{a} · {c}d") for a, c in ativ.most_common(5)], wrap=True))
+    # ativ = Counter(a for r in rows for a in (r.get("atividades") or "").split(",") if a)
+    # if ativ:
+    #     out.append(ft.Row([chip(f"{a} · {c}d") for a, c in ativ.most_common(5)], wrap=True))
     for nt in notas:
         ps = db.perguntas_da_nota(nt["id"])
         out.append(cartao(ft.Text(f"{br(nt['data'])} · {nt['tipo']} {nt['profissional'] or ''}", size=16),
                           ft.Text(nt["texto"] or ""),
                           *([ft.Text("Perguntas: " + "; ".join(ps), size=13, color=C.BLACK_54)] if ps else [])))
     return out
+
 
 def build(page):
     per, conteudo, ultimo = ["7"], ft.Column(spacing=14), [""]
@@ -106,6 +183,6 @@ def build(page):
         titulo("Resumo para a consulta"),
         seletor([("7", "Semana"), ("30", "Mês")], per, mudou),
         ft.Button("Copiar resumo completo", icon=ft.Icons.CONTENT_COPY, bgcolor=C.BLACK, color=C.WHITE,
-                          on_click=copiar),
+                  on_click=copiar),
         conteudo, ft.Text("Autorrelato, não é diagnóstico.", size=12, color=C.BLACK_54), ft.Container(height=20),
     ], scroll=ft.ScrollMode.AUTO, expand=True)

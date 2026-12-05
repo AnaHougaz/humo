@@ -1,7 +1,7 @@
 [project]
 name = "humo"
 version = "1.0.0"
-dependencies = ["flet==0.28.3"]
+dependencies = ["flet==1.1.4", "flet-charts==1.1.4"]
 
 [tool.flet]
 product = "Humô"

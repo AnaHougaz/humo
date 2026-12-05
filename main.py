@@ -7,7 +7,7 @@ C = ft.Colors
 VIEWS = [registro.build, historico.build, padroes.build, resumo.build, consultas.build]
 
 def main(page: ft.Page):
-    page.title = "Humô"
+    page.title = "icon.png"
     page.fonts = {"Garamond": "fonts/EBGaramond.ttf"}
     page.theme = ft.Theme(font_family="Garamond", color_scheme=ft.ColorScheme(
         primary=C.BLACK, on_primary=C.WHITE, secondary=C.BLACK, surface=C.WHITE, on_surface=C.BLACK))

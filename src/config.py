@@ -21,9 +21,9 @@ CAMPOS = [
 ATIVIDADES = ["Exercício físico", "Trabalho/estudo", "Estive com pessoas", "Lazer/hobby",
               "Saí de casa", "Meditação/relaxamento", "Contato com natureza"]
 SEGURANCA = ["Não tive pensamentos desse tipo",
-             "Tive pensamentos de morte ou de não querer viver",
+             "Tive pensamentos de querer morrer",
              "Tive pensamentos de me machucar",
-             "Tenho intenção ou plano de me machucar / não consigo me manter em segurança"]
+             "Tenho intenção ou plano de me machucar"]
 # ícones provisórios das telas que não são escala
 EXTRAS = {"sono_horas": "BEDTIME", "atividades": "HIKING", "seguranca": "HEALTH_AND_SAFETY",
           "observacao": "EDIT_NOTE", "inicio": "SPA", "fim": "SPA"}

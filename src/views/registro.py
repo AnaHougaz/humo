@@ -55,7 +55,7 @@ def build(page):
 
     ALTURA_IMG = 400   # tamanho da imagem (maior = mais espaço)
     LARGURA_IMG = 340
-    TOPO_IMG = 130     # distância do topo: ~130 alinha com a linha dos rostos. Menor = mais para cima
+    TOPO_IMG = 300    # distância do topo: ~130 alinha com a linha dos rostos. Menor = mais para cima
 
     valor = ft.Text("— h", size=52)
 
