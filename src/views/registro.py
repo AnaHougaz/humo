@@ -100,11 +100,16 @@ def build(page):
         elif t == "horas":
             ctrl = sono
         elif t == "atividades":
-            ctrl = ft.Row(checks, wrap=True)
+            ctrl = ft.Column(checks, spacing=4)
         elif t == "seguranca":
             ctrl = seg
         else:
             ctrl = obs
+
+        if t in ("atividades", "seguranca"):
+            ctrl = ft.Container(ctrl, bgcolor=C.WHITE, padding=16, border_radius=12,
+                                border=ft.Border.all(1, C.BLACK_12),
+                                margin=ft.Margin.symmetric(horizontal=8))
         ic = icone(p["k"], p.get("ic") or EXTRAS[p["k"]], 80)
         voltar.disabled = i[0] == 0
         proximo.text = "Salvar" if i[0] == total - 1 else "Próxima"
