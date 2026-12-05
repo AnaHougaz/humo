@@ -25,15 +25,30 @@ jobs:
       - name: Build iOS
         run: flet build ipa --yes --verbose --no-rich-output
 
-      - name: Locate Runner.app
+      - name: Locate build output
         run: |
-          find build -name "Runner.app" -print
+          find build -name "*.ipa" -print
+          find build -name "*.app" -type d -print
+          find build -name "*.xcarchive" -type d -print
 
       - name: Package IPA
         run: |
-          mkdir -p Payload
-          cp -R build/ipa/runner.xcarchive/Products/Applications/Runner.app Payload/
-          zip -r humo.ipa Payload
+          IPA=$(find build -name "*.ipa" | head -n 1)
+          if [ -n "$IPA" ]; then
+            echo "IPA pronto do Flet: $IPA"
+            cp "$IPA" humo.ipa
+          else
+            APP=$(find build -name "*.app" -type d | head -n 1)
+            if [ -z "$APP" ]; then
+              echo "Nenhum .app encontrado. Conteúdo de build:"
+              find build -maxdepth 5
+              exit 1
+            fi
+            echo "Empacotando: $APP"
+            mkdir -p Payload
+            cp -R "$APP" Payload/
+            zip -r humo.ipa Payload
+          fi
 
       - name: Upload IPA
         uses: actions/upload-artifact@v4
